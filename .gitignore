@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+connect.json
+.tirion/
+.omega/
+coverage/
+dist/
+*.log
+runs/
+checkpoints/
+.DS_Store
