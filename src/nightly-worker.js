@@ -102,6 +102,7 @@ async function main() {
     projectKey: settings.projectKey,
     repositoryPath,
     liveEnabled: true,
+    checkpointAwareReplay: true,
     maxRepairs: settings.maxRepairsPerCycle,
     policy: {
       enabled: true,

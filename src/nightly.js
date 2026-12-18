@@ -149,7 +149,7 @@ const state = resuming
       automaticMerge: false
     };
 
-if (state.status === "completed") {
+if (["completed", "completed_with_errors"].includes(state.status)) {
   console.log("COMPLETED RUN: No cycles repeated");
   process.exit(0);
 }
@@ -170,7 +170,7 @@ if (resuming) {
         cycle.discovered = report.totalDiscovered;
         cycle.selected = report.selectedForRepair;
         cycle.verified = report.summary?.verifiedRepairs ?? 0;
-      } else if (testing) {
+      } else {
         log("CYCLE_RECOVERY_STARTED", {
           number: cycle.number
         });
@@ -200,9 +200,6 @@ if (resuming) {
           cycle.status = "interrupted";
           cycle.requiresReview = true;
         }
-      } else {
-        cycle.status = "interrupted";
-        cycle.requiresReview = true;
       }
 
       cycle.recoveredAt = new Date().toISOString();
@@ -268,7 +265,11 @@ while (Date.now() < deadline) {
   }
 }
 
-state.status = "completed";
+state.status = state.cycles.some(
+  cycle => cycle.status !== "completed"
+) || state.cycles.length === 0
+  ? "completed_with_errors"
+  : "completed";
 state.completedAt = new Date().toISOString();
 state.elapsedSeconds = Math.floor((Date.now() - started) / 1000);
 
