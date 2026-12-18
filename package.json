@@ -9,7 +9,10 @@
     "team": "node src/team-runner.js",
     "nightly": "flock -n runs/nightly.lock node src/nightly.js --live",
     "nightly:smoke": "flock -n runs/nightly.lock node src/nightly.js --smoke",
-    "nightly:resume": "flock -n runs/nightly.lock node src/nightly.js --resume"
+    "nightly:resume": "flock -n runs/nightly.lock node src/nightly.js --resume",
+    "check": "find src -type f -name \"*.js\" -print0 | xargs -0 -r -n 1 node --check",
+    "demo:discover": "mkdir -p runs && flock -n runs/nightly.lock node src/demo-cycle.js --discovery-only",
+    "demo:repair": "mkdir -p runs && flock -n runs/nightly.lock node src/demo-cycle.js --repair"
   },
   "repository": {
     "type": "git",

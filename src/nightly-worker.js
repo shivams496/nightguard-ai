@@ -3,7 +3,8 @@ import {
   realpathSync,
   existsSync
 } from "node:fs";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import {
   createDurableAutonomousWorkflow
 } from "./workflows/durable-autonomous.js";
@@ -39,13 +40,43 @@ async function main() {
     "utf8"
   ));
 
+  const allowedTargets = {
+    "shivams496/nightguard-ai": "shivams496_nightguard-ai",
+    "shivams496/nightguard-demo": "shivams496_nightguard-demo"
+  };
+
   if (
-    settings.repository !== "shivams496/nightguard-ai" ||
-    settings.projectKey !== "shivams496_nightguard-ai" ||
+    !Object.hasOwn(allowedTargets, settings.repository) ||
+    allowedTargets[settings.repository] !== settings.projectKey ||
     settings.automaticMerge !== false ||
     settings.humanApprovalRequired !== true
   ) {
     throw new Error("Unsafe scheduler configuration");
+  }
+
+  let repositoryPath = root;
+
+  if (settings.repository === "shivams496/nightguard-demo") {
+    repositoryPath = realpathSync(
+      readFileSync(join(root, "runs", "publish-path"), "utf8").trim()
+    );
+
+    if (!/^\/tmp\/nightguard-publish-[A-Za-z0-9]+$/.test(repositoryPath)) {
+      throw new Error("Invalid demo repository path");
+    }
+
+    const remote = execFileSync(
+      "git", ["-C", repositoryPath, "remote", "get-url", "origin"],
+      { encoding: "utf8" }
+    ).trim();
+
+    if (![
+      "https://github.com/shivams496/nightguard-demo.git",
+      "https://github.com/shivams496/nightguard-demo",
+      "git@github.com:shivams496/nightguard-demo.git"
+    ].includes(remote)) {
+      throw new Error("Unexpected demo repository remote");
+    }
   }
 
   const ledger = createRepairLedger(
@@ -56,14 +87,14 @@ async function main() {
   const config = {
     repository: settings.repository,
     projectKey: settings.projectKey,
-    repositoryPath: root,
+    repositoryPath,
     liveEnabled: true,
     maxRepairs: settings.maxRepairsPerCycle,
     policy: {
       enabled: true,
       allowedRepositories: [settings.repository],
       repositoryPaths: {
-        [settings.repository]: root
+        [settings.repository]: repositoryPath
       }
     }
   };

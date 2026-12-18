@@ -1,0 +1,12 @@
+{
+  "repository": "shivams496/nightguard-demo",
+  "projectKey": "shivams496_nightguard-demo",
+  "durationHours": 8,
+  "intervalMinutes": 15,
+  "maxRepairsPerCycle": 1,
+  "maxRepairsPerRun": 1,
+  "maxDiscoveryRetries": 3,
+  "retryDelaySeconds": 30,
+  "automaticMerge": false,
+  "humanApprovalRequired": true
+}
