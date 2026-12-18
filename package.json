@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "team": "node src/team-runner.js",
     "nightly": "flock -n runs/nightly.lock node src/nightly.js --live",
-    "nightly:smoke": "flock -n runs/nightly.lock node src/nightly.js --smoke"
+    "nightly:smoke": "flock -n runs/nightly.lock node src/nightly.js --smoke",
+    "nightly:resume": "flock -n runs/nightly.lock node src/nightly.js --resume"
   },
   "repository": {
     "type": "git",

@@ -6,16 +6,23 @@ import {
   appendFileSync,
   existsSync
 } from "node:fs";
-import { resolve, join } from "node:path";
+import { resolve, join, dirname, basename } from "node:path";
+import { realpathSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const root = resolve(".");
 const args = process.argv.slice(2);
-const testing = args.length === 1 && args[0] === "--smoke";
+const resuming = args.length === 2 && args[0] === "--resume";
 
-if (!testing && !(args.length === 1 && args[0] === "--live")) {
+const testing = resuming
+  ? JSON.parse(readFileSync(
+      join(args[1], "scheduler-state.json"), "utf8"
+    )).mode === "smoke"
+  : args.length === 1 && args[0] === "--smoke";
+
+if (!resuming && !testing && !(args.length === 1 && args[0] === "--live")) {
   throw new Error("Explicit execution mode required");
 }
 
@@ -47,9 +54,16 @@ const intervalMs = testing
   ? 15000
   : settings.intervalMinutes * 60000;
 
-const directory = join(
-  root, "runs", "nightly-" + randomUUID()
-);
+const directory = resuming
+  ? realpathSync(args[1])
+  : join(root, "runs", "nightly-" + randomUUID());
+
+if (
+  dirname(directory) !== realpathSync(join(root, "runs")) ||
+  !/^nightly-[a-f0-9-]{36}$/.test(basename(directory))
+) {
+  throw new Error("Invalid scheduler directory");
+}
 
 mkdirSync(directory, {
   recursive: true,
@@ -102,23 +116,68 @@ function runWorker(cycleDirectory) {
   });
 }
 
-save("nightly-config.json", settings);
+if (resuming) {
+  const previous = JSON.parse(readFileSync(
+    join(directory, "nightly-config.json"), "utf8"
+  ));
 
-const started = Date.now();
-const deadline = started + durationMs;
+  if (JSON.stringify(previous) !== JSON.stringify(settings)) {
+    throw new Error("Scheduler configuration changed");
+  }
+} else {
+  save("nightly-config.json", settings);
+}
 
-const state = {
-  project: "NightGuard AI",
-  mode: testing ? "smoke" : "live",
-  startedAt: new Date(started).toISOString(),
-  deadline: new Date(deadline).toISOString(),
-  status: "running",
-  cycles: [],
-  automaticMerge: false
-};
+const state = resuming
+  ? JSON.parse(readFileSync(
+      join(directory, "scheduler-state.json"), "utf8"
+    ))
+  : {
+      project: "NightGuard AI",
+      mode: testing ? "smoke" : "live",
+      startedAt: new Date().toISOString(),
+      deadline: new Date(Date.now() + durationMs).toISOString(),
+      status: "running",
+      cycles: [],
+      automaticMerge: false
+    };
+
+if (state.status === "completed") {
+  console.log("COMPLETED RUN: No cycles repeated");
+  process.exit(0);
+}
+
+const started = Date.parse(state.startedAt);
+const deadline = Date.parse(state.deadline);
+
+if (resuming) {
+  for (const cycle of state.cycles) {
+    if (cycle.status === "running") {
+      const reportPath = join(
+        directory, "cycle-" + cycle.number, "report.json"
+      );
+
+      if (existsSync(reportPath)) {
+        const report = JSON.parse(readFileSync(reportPath, "utf8"));
+        cycle.status = "completed";
+        cycle.discovered = report.totalDiscovered;
+        cycle.selected = report.selectedForRepair;
+        cycle.verified = report.summary?.verifiedRepairs ?? 0;
+      } else {
+        cycle.status = "interrupted";
+        cycle.requiresReview = true;
+      }
+
+      cycle.recoveredAt = new Date().toISOString();
+    }
+  }
+}
 
 save("scheduler-state.json", state);
-log("RUN_STARTED", { mode: state.mode, directory });
+log(resuming ? "RUN_RESUMED" : "RUN_STARTED", {
+  mode: state.mode,
+  directory
+});
 
 while (Date.now() < deadline) {
   const number = state.cycles.length + 1;
@@ -185,6 +244,9 @@ save("morning-report.json", {
   ).length,
   failedCycles: state.cycles.filter(
     cycle => cycle.status === "failed"
+  ).length,
+  interruptedCycles: state.cycles.filter(
+    cycle => cycle.status === "interrupted"
   ).length,
   automaticallyMerged: 0,
   humanApprovalRequired: true
