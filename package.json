@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "node src/index.js",
-    "team": "node src/team-runner.js"
+    "team": "node src/team-runner.js",
+    "nightly": "flock -n runs/nightly.lock node src/nightly.js --live",
+    "nightly:smoke": "flock -n runs/nightly.lock node src/nightly.js --smoke"
   },
   "repository": {
     "type": "git",

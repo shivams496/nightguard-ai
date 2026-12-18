@@ -1,0 +1,168 @@
+import {
+  readFileSync,
+  realpathSync,
+  existsSync
+} from "node:fs";
+import { resolve, join } from "node:path";
+import {
+  createDurableAutonomousWorkflow
+} from "./workflows/durable-autonomous.js";
+import {
+  executeAutonomousCycle
+} from "./workflows/autonomous.js";
+import { discoverTasks } from "./agents/discovery.js";
+import { retryDiscovery } from "./utils/retry.js";
+import {
+  createRepairLedger
+} from "./services/repair-ledger.js";
+
+async function main() {
+  const args = process.argv.slice(2);
+
+  if (args.length !== 2) {
+    throw new Error("Expected run and cycle directories");
+  }
+
+  const root = realpathSync(".");
+  const runDirectory = realpathSync(args[0]);
+  const cycleDirectory = realpathSync(args[1]);
+
+  if (
+    !runDirectory.startsWith(join(root, "runs") + "/") ||
+    !cycleDirectory.startsWith(runDirectory + "/")
+  ) {
+    throw new Error("Invalid execution directory");
+  }
+
+  const settings = JSON.parse(readFileSync(
+    join(runDirectory, "nightly-config.json"),
+    "utf8"
+  ));
+
+  if (
+    settings.repository !== "shivams496/nightguard-ai" ||
+    settings.projectKey !== "shivams496_nightguard-ai" ||
+    settings.automaticMerge !== false ||
+    settings.humanApprovalRequired !== true
+  ) {
+    throw new Error("Unsafe scheduler configuration");
+  }
+
+  const ledger = createRepairLedger(
+    runDirectory,
+    settings.maxRepairsPerRun
+  );
+
+  const config = {
+    repository: settings.repository,
+    projectKey: settings.projectKey,
+    repositoryPath: root,
+    liveEnabled: true,
+    maxRepairs: settings.maxRepairsPerCycle,
+    policy: {
+      enabled: true,
+      allowedRepositories: [settings.repository],
+      repositoryPaths: {
+        [settings.repository]: root
+      }
+    }
+  };
+
+  const workflow = createDurableAutonomousWorkflow(
+    cycleDirectory,
+    config,
+    {
+      discover: (repository, projectKey) =>
+        retryDiscovery(
+          () => discoverTasks(repository, projectKey),
+          {
+            maxRetries: settings.maxDiscoveryRetries,
+            delayMs: settings.retryDelaySeconds * 1000,
+            onRetry: event => console.log(
+              "NETWORK_RETRY",
+              JSON.stringify(event)
+            )
+          }
+        ),
+
+      executeCycle: async (configuration, dependencies) => {
+        const discovery = await dependencies.discover();
+        const selected = [];
+
+        for (const task of discovery.tasks) {
+          if (selected.length >= configuration.maxRepairs) {
+            break;
+          }
+
+          if (
+            task.repository === configuration.repository &&
+            ledger.reserve(task.id)
+          ) {
+            selected.push(task);
+          }
+        }
+
+        try {
+          const report = await executeAutonomousCycle(
+            configuration,
+            {
+              discover: async () => ({
+                ...discovery,
+                tasks: selected,
+                discovered: selected.length
+              })
+            }
+          );
+
+          for (const task of selected) {
+            const receipt = report.repairs.find(
+              item => item.taskId === task.id
+            );
+
+            ledger.complete(
+              task.id,
+              receipt?.status === "awaiting_verification"
+                ? "completed"
+                : "failed"
+            );
+          }
+
+          return {
+            ...report,
+            totalDiscovered: discovery.discovered,
+            selectedForRepair: selected.length,
+            mergeAllowed: false
+          };
+        } catch (error) {
+          for (const task of selected) {
+            const attempt = ledger.snapshot().attempts.find(
+              item => item.taskId === task.id
+            );
+
+            if (attempt?.status === "reserved") {
+              ledger.complete(task.id, "uncertain");
+            }
+          }
+
+          throw error;
+        }
+      }
+    }
+  );
+
+  const report = existsSync(
+    join(cycleDirectory, "checkpoint.json")
+  )
+    ? await workflow.resume()
+    : await workflow.run();
+
+  console.log("CYCLE_STATUS:", report.status);
+  console.log("TOTAL_DISCOVERED:", report.totalDiscovered);
+  console.log("SELECTED_FOR_REPAIR:", report.selectedForRepair);
+  console.log("MERGE_ALLOWED:", report.mergeAllowed);
+}
+
+main().catch(() => {
+  console.error("CYCLE_FAILED: Evidence preserved.");
+  process.exitCode = 1;
+});
