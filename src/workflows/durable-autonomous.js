@@ -123,6 +123,10 @@ export function createDurableAutonomousWorkflow(
   tools.register(tool({
     name: "autonomous_execution",
     description: "Execute bounded repair cycle.",
+    annotations: {
+      readOnly: false,
+      idempotent: config.checkpointAwareReplay === true
+    },
     inputSchema: {
       repository: "string"
     },

@@ -3,7 +3,7 @@ import {
   realpathSync,
   existsSync
 } from "node:fs";
-import { join } from "node:path";
+import { join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import {
   createDurableAutonomousWorkflow
@@ -88,6 +88,8 @@ async function main() {
     }
   }
 
+  const cycleId = basename(cycleDirectory);
+
   const ledger = createRepairLedger(
     runDirectory,
     settings.maxRepairsPerRun
@@ -129,6 +131,17 @@ async function main() {
         const discovery = await dependencies.discover();
         const selected = [];
 
+        const uncertain = ledger.snapshot().attempts.some(
+          item => item.cycleId === cycleId &&
+            item.status === "uncertain"
+        );
+
+        if (uncertain) {
+          throw new Error(
+            "Cycle requires manual repair reconciliation"
+          );
+        }
+
         for (const task of discovery.tasks) {
           if (selected.length >= configuration.maxRepairs) {
             break;
@@ -136,7 +149,10 @@ async function main() {
 
           if (
             task.repository === configuration.repository &&
-            ledger.reserve(task.id)
+            (
+              ledger.owns(task.id, cycleId) ||
+              ledger.reserve(task.id, cycleId)
+            )
           ) {
             selected.push(task);
           }
@@ -159,12 +175,18 @@ async function main() {
               item => item.taskId === task.id
             );
 
-            ledger.complete(
-              task.id,
-              receipt?.status === "awaiting_verification"
-                ? "completed"
-                : "failed"
+            const attempt = ledger.snapshot().attempts.find(
+              item => item.taskId === task.id
             );
+
+            if (attempt?.status === "reserved") {
+              ledger.complete(
+                task.id,
+                receipt?.status === "awaiting_verification"
+                  ? "completed"
+                  : "failed"
+              );
+            }
           }
 
           return {
