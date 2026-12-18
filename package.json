@@ -12,7 +12,8 @@
     "nightly:resume": "flock -n runs/nightly.lock node src/nightly.js --resume",
     "check": "find src -type f -name \"*.js\" -print0 | xargs -0 -r -n 1 node --check",
     "demo:discover": "mkdir -p runs && flock -n runs/nightly.lock node src/demo-cycle.js --discovery-only",
-    "demo:repair": "mkdir -p runs && flock -n runs/nightly.lock node src/demo-cycle.js --repair"
+    "demo:repair": "mkdir -p runs && flock -n runs/nightly.lock node src/demo-cycle.js --repair",
+    "nightly:demo": "mkdir -p runs && flock -n runs/nightly.lock node src/nightly.js --demo"
   },
   "repository": {
     "type": "git",

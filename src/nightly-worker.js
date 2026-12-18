@@ -156,6 +156,13 @@ async function main() {
           : discovery.tasks;
 
         for (const task of candidates) {
+          if (
+            configuration.repository === "shivams496/nightguard-demo" &&
+            task.id === "shivams496/nightguard-demo#1"
+          ) {
+            continue;
+          }
+
           if (selected.length >= configuration.maxRepairs) {
             break;
           }

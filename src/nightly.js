@@ -22,19 +22,29 @@ const testing = resuming
     )).mode === "smoke"
   : args.length === 1 && args[0] === "--smoke";
 
-if (!resuming && !testing && !(args.length === 1 && args[0] === "--live")) {
+const demo = resuming
+  ? JSON.parse(readFileSync(
+      join(args[1], "scheduler-state.json"), "utf8"
+    )).mode === "demo"
+  : args.length === 1 && args[0] === "--demo";
+
+if (!resuming && !testing && !demo &&
+    !(args.length === 1 && args[0] === "--live")) {
   throw new Error("Explicit execution mode required");
 }
 
 const settings = JSON.parse(
-  readFileSync("config/nightly.json", "utf8")
+  readFileSync(
+    demo ? "config/nightly-demo.json" : "config/nightly.json",
+    "utf8"
+  )
 );
 
 if (
   settings.durationHours !== 8 ||
   settings.intervalMinutes !== 15 ||
   settings.maxRepairsPerCycle !== 1 ||
-  settings.maxRepairsPerRun !== 3 ||
+  settings.maxRepairsPerRun !== (demo ? 1 : 3) ||
   settings.automaticMerge !== false ||
   settings.humanApprovalRequired !== true
 ) {
@@ -141,7 +151,7 @@ const state = resuming
     ))
   : {
       project: "NightGuard AI",
-      mode: testing ? "smoke" : "live",
+      mode: testing ? "smoke" : demo ? "demo" : "live",
       startedAt: new Date().toISOString(),
       deadline: new Date(Date.now() + durationMs).toISOString(),
       status: "running",
