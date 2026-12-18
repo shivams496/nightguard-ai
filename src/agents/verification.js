@@ -21,9 +21,20 @@ export function verifyRepair(
     testsPassed = false,
     candidateRevision,
     analysisRevision,
-    qualityGate
+    qualityGate,
+    prEvidence
   } = {}
 ) {
+  const prVerified =
+    prEvidence?.evidenceSource === "github-sonarcloud-check" &&
+    prEvidence?.repository === receipt?.repository &&
+    prEvidence?.candidateRevision === candidateRevision &&
+    prEvidence?.checkRevision === candidateRevision &&
+    prEvidence?.stableRevision === true &&
+    prEvidence?.passed === true &&
+    prEvidence?.status === "OK" &&
+    prEvidence?.mergeAllowed === false;
+
   const checks = {
     candidateReady:
       receipt?.status === "awaiting_verification",
@@ -37,11 +48,13 @@ export function verifyRepair(
     matchingRevision:
       typeof candidateRevision === "string" &&
       /^[a-f0-9]{40}$/.test(candidateRevision) &&
-      candidateRevision === analysisRevision,
+      (prEvidence ? prVerified : candidateRevision === analysisRevision),
 
     qualityGate:
-      qualityGate?.status === "OK" &&
-      qualityGate?.passed === true
+      prEvidence
+        ? prVerified
+        : qualityGate?.status === "OK" &&
+          qualityGate?.passed === true
   };
 
   const verified = Object.values(checks).every(Boolean);
@@ -51,6 +64,9 @@ export function verifyRepair(
     taskId: receipt?.taskId ?? null,
     timestamp: new Date().toISOString(),
     candidateRevision: candidateRevision ?? null,
+    evidenceSource: prEvidence
+      ? "github-sonarcloud-check"
+      : "sonarqube-analysis",
     checks,
     verified,
     status: verified
