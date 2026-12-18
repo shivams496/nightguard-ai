@@ -4,6 +4,9 @@ import { verifyRepair } from "../agents/verification.js";
 import { executeOmegaAgent } from "../services/omega.js";
 import { delegateToTirion } from "../services/delegation.js";
 import { inspectCandidate } from "../services/evidence.js";
+import {
+  collectCandidateTestEvidence
+} from "../services/candidate-tests.js";
 import { generateMorningReport } from "../utils/report.js";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -21,7 +24,8 @@ export async function executeAutonomousCycle({
   agent = executeOmegaAgent,
   repair = repairTask,
   delegate = delegateToTirion,
-  inspect = inspectCandidate
+  inspect = inspectCandidate,
+    testEvidence = collectCandidateTestEvidence
 } = {}) {
   if (liveEnabled !== true) {
     throw new Error("Autonomous execution is disabled");
@@ -39,6 +43,7 @@ export async function executeAutonomousCycle({
   const repairs = [];
   const verifications = [];
   const assessments = [];
+  const candidateEvidence = [];
 
   const tasks = discovery.tasks
     .filter(task => task.repository === repository)
@@ -101,11 +106,32 @@ export async function executeAutonomousCycle({
       );
     }
 
+    let evidence = null;
+
+    if (candidate.accepted) {
+      try {
+        evidence = await testEvidence(receipt, {
+          enabled: true
+        });
+      } catch {
+        evidence = {
+          passed: false,
+          status: "candidate_testing_failed",
+          mergeAllowed: false
+        };
+      }
+
+      candidateEvidence.push({
+        taskId: task.id,
+        ...evidence
+      });
+    }
+
     const verification = verifyRepair(receipt, {
       changedFiles: candidate.accepted
         ? candidate.changedFiles
         : [],
-      testsPassed: false
+      testsPassed: evidence?.passed === true
     });
 
     verifications.push(verification);
@@ -116,6 +142,7 @@ export async function executeAutonomousCycle({
       candidateAccepted: candidate.accepted,
       changedFiles: candidate.changedFiles,
       verification,
+      candidateTestEvidence: evidence,
       instruction: "Review evidence without authorizing merge."
     }, { liveEnabled });
 
@@ -129,6 +156,7 @@ export async function executeAutonomousCycle({
       verifications
     }),
     status: "cycle_completed",
+    candidateEvidence,
     assessments,
     mergeAllowed: false
   };

@@ -95,6 +95,16 @@ test("Autonomous cycle delegates repair and blocks unverified candidates", async
       return { engine: "tirion" };
     },
 
+    testEvidence: async () => {
+      order.push("sandbox_tests");
+
+      return {
+        passed: true,
+        unchanged: true,
+        mergeAllowed: false
+      };
+    },
+
     inspect: async () => ({
       accepted: true,
       changedFiles: ["src/calculator.js"]
@@ -106,10 +116,13 @@ test("Autonomous cycle delegates repair and blocks unverified candidates", async
     "repair",
     "repair_execution",
     "tirion",
+    "sandbox_tests",
     "verification"
   ]);
 
   assert.equal(result.summary.repairAttempts, 1);
+  assert.equal(result.candidateEvidence.length, 1);
+  assert.equal(result.candidateEvidence[0].passed, true);
   assert.equal(result.summary.verifiedRepairs, 0);
   assert.equal(result.mergeAllowed, false);
 });
