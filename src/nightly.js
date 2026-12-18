@@ -101,8 +101,15 @@ function log(event, details = {}) {
 function runWorker(cycleDirectory) {
   return new Promise((resolveResult, reject) => {
     const child = spawn(
-      process.execPath,
-      ["src/nightly-worker.js", directory, cycleDirectory],
+      "/usr/bin/flock",
+      [
+        "-n",
+        join(cycleDirectory, "worker.lock"),
+        process.execPath,
+        "src/nightly-worker.js",
+        directory,
+        cycleDirectory
+      ],
       {
         cwd: root,
         stdio: ["ignore", "inherit", "inherit"]
@@ -163,6 +170,36 @@ if (resuming) {
         cycle.discovered = report.totalDiscovered;
         cycle.selected = report.selectedForRepair;
         cycle.verified = report.summary?.verifiedRepairs ?? 0;
+      } else if (testing) {
+        log("CYCLE_RECOVERY_STARTED", {
+          number: cycle.number
+        });
+
+        try {
+          const result = await runWorker(
+            join(directory, "cycle-" + cycle.number)
+          );
+
+          if (result.code !== 0 || !existsSync(reportPath)) {
+            throw new Error("Recovery incomplete");
+          }
+
+          const report = JSON.parse(
+            readFileSync(reportPath, "utf8")
+          );
+
+          cycle.status = "completed";
+          cycle.discovered = report.totalDiscovered;
+          cycle.selected = report.selectedForRepair;
+          cycle.verified = report.summary?.verifiedRepairs ?? 0;
+
+          log("CYCLE_RECOVERY_COMPLETED", {
+            number: cycle.number
+          });
+        } catch {
+          cycle.status = "interrupted";
+          cycle.requiresReview = true;
+        }
       } else {
         cycle.status = "interrupted";
         cycle.requiresReview = true;
