@@ -56,7 +56,12 @@ export async function inspectCandidate(
     (tracked + untracked)
       .split("\0")
       .filter(Boolean)
-  )].sort();
+  )].sort((a, b) => {
+    if (a === b) {
+      return 0;
+    }
+    return a < b ? -1 : 1;
+  });
 
   if (!validateChangedFiles(changedFiles)) {
     return {
