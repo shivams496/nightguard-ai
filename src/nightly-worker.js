@@ -66,8 +66,17 @@ async function main() {
     }
 
     const remote = execFileSync(
-      "git", ["-C", repositoryPath, "remote", "get-url", "origin"],
-      { encoding: "utf8" }
+      "/usr/bin/git",
+      ["-C", repositoryPath, "remote", "get-url", "origin"],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+        env: {
+          PATH: "/usr/bin:/bin",
+          GIT_CONFIG_NOSYSTEM: "1",
+          GIT_CONFIG_GLOBAL: "/dev/null"
+        }
+      }
     ).trim();
 
     if (![
