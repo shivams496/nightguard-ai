@@ -4,6 +4,7 @@ import {
   existsSync
 } from "node:fs";
 import { join, basename } from "node:path";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
   createDurableAutonomousWorkflow
@@ -48,6 +49,7 @@ async function main() {
   if (
     !Object.hasOwn(allowedTargets, settings.repository) ||
     allowedTargets[settings.repository] !== settings.projectKey ||
+    ![0, 1].includes(settings.maxRepairsPerCycle) ||
     settings.automaticMerge !== false ||
     settings.humanApprovalRequired !== true
   ) {
@@ -142,7 +144,17 @@ async function main() {
           );
         }
 
-        for (const task of discovery.tasks) {
+        const previousAttempts = ledger.snapshot().attempts.filter(
+          item => item.cycleId === cycleId
+        );
+
+        const candidates = previousAttempts.length > 0
+          ? discovery.tasks.filter(task =>
+              previousAttempts.some(item => item.taskId === task.id)
+            )
+          : discovery.tasks;
+
+        for (const task of candidates) {
           if (selected.length >= configuration.maxRepairs) {
             break;
           }
@@ -155,6 +167,45 @@ async function main() {
             )
           ) {
             selected.push(task);
+          }
+        }
+
+        const owned = ledger.snapshot().attempts.filter(
+          item => item.cycleId === cycleId
+        );
+
+        if (owned.some(
+          item => !selected.some(task => task.id === item.taskId)
+        )) {
+          throw new Error("Recovery task selection changed");
+        }
+
+        for (const task of selected) {
+          const attempt = ledger.snapshot().attempts.find(
+            item => item.taskId === task.id
+          );
+
+          if (["completed", "failed"].includes(attempt?.status)) {
+            const key = createHash("sha256")
+              .update(task.id)
+              .digest("hex");
+
+            const path = join(
+              cycleDirectory, "stages", key + "-repair.json"
+            );
+
+            if (!existsSync(path)) {
+              throw new Error("Missing completed repair evidence");
+            }
+
+            const stage = JSON.parse(readFileSync(path, "utf8"));
+
+            if (
+              stage.status !== "completed" ||
+              stage.result?.taskId !== task.id
+            ) {
+              throw new Error("Invalid completed repair evidence");
+            }
           }
         }
 
