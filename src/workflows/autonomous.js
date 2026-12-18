@@ -9,7 +9,8 @@ import {
 } from "../services/candidate-tests.js";
 import { generateMorningReport } from "../utils/report.js";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
+import { createStageStore } from "../services/stage-store.js";
 
 export async function executeAutonomousCycle({
   repository,
@@ -58,7 +59,9 @@ export async function executeAutonomousCycle({
     };
   }
 
-  const scout = await agent("scout", {
+  const stages = createStageStore(join(directory, "stages"));
+
+  const scout = await stages.execute("scout", () => agent("scout", {
     repository,
     tasks: tasks.map(task => ({
       id: task.id,
@@ -66,20 +69,26 @@ export async function executeAutonomousCycle({
       title: task.title,
       priority: task.priority
     }))
-  }, { liveEnabled });
+  }, { liveEnabled }));
 
   assessments.push(scout);
 
   for (const task of tasks) {
-    const plan = await agent("repair", {
+    const key = createHash("sha256")
+      .update(task.id)
+      .digest("hex");
+
+    const plan = await stages.execute(
+      key + "-plan", () => agent("repair", {
       task,
       scoutAssessment: scout.assessment,
       instruction: "Recommend a bounded repair plan."
-    }, { liveEnabled });
+    }, { liveEnabled }));
 
     assessments.push(plan);
 
-    const receipt = await repair(task, {
+    const receipt = await stages.execute(
+      key + "-repair", () => repair(task, {
       policy,
       repositoryPath,
       liveEnabled,
@@ -90,7 +99,7 @@ export async function executeAutonomousCycle({
             directory, "delegation-" + randomUUID()
           )
         })
-    });
+    }));
 
     repairs.push(receipt);
 
@@ -136,7 +145,8 @@ export async function executeAutonomousCycle({
 
     verifications.push(verification);
 
-    const assessment = await agent("verification", {
+    const assessment = await stages.execute(
+      key + "-verification", () => agent("verification", {
       taskId: task.id,
       repairStatus: receipt.status,
       candidateAccepted: candidate.accepted,
@@ -144,7 +154,7 @@ export async function executeAutonomousCycle({
       verification,
       candidateTestEvidence: evidence,
       instruction: "Review evidence without authorizing merge."
-    }, { liveEnabled });
+    }, { liveEnabled }));
 
     assessments.push(assessment);
   }

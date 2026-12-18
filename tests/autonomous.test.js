@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   executeAutonomousCycle
 } from "../src/workflows/autonomous.js";
@@ -54,7 +57,15 @@ test("Empty discovery consumes no AI requests", async () => {
   assert.equal(result.summary.repairAttempts, 0);
 });
 
-test("Autonomous cycle delegates repair and blocks unverified candidates", async () => {
+test("Autonomous cycle delegates repair and blocks unverified candidates", async t => {
+  const directory = mkdtempSync(
+    join(tmpdir(), "nightguard-autonomous-test-")
+  );
+
+  t.after(() => rmSync(directory, {
+    recursive: true,
+    force: true
+  }));
   const order = [];
 
   const task = {
@@ -65,7 +76,10 @@ test("Autonomous cycle delegates repair and blocks unverified candidates", async
     priority: 80
   };
 
-  const result = await executeAutonomousCycle(config, {
+  const result = await executeAutonomousCycle({
+    ...config,
+    directory
+  }, {
     discover: async () => discovery([task]),
 
     agent: async role => {

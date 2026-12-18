@@ -38,7 +38,7 @@ export function createRepairLedger(directory, maxRepairs = 3) {
   }
 
   return {
-    reserve(taskId) {
+    reserve(taskId, cycleId = null) {
       if (typeof taskId !== "string" || !taskId.trim()) {
         throw new Error("Invalid task identifier");
       }
@@ -55,12 +55,25 @@ export function createRepairLedger(directory, maxRepairs = 3) {
 
       state.attempts.push({
         taskId,
+        cycleId,
         status: "reserved",
         reservedAt: new Date().toISOString()
       });
 
       save(state);
       return true;
+    },
+
+    owns(taskId, cycleId) {
+      if (typeof cycleId !== "string" || !cycleId) {
+        return false;
+      }
+
+      return load().attempts.some(item =>
+        item.taskId === taskId &&
+        item.cycleId === cycleId &&
+        ["reserved", "completed", "failed"].includes(item.status)
+      );
     },
 
     complete(taskId, status) {
