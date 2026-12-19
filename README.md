@@ -27,6 +27,8 @@ Developers wake up to a maintenance report containing actionable results.
 
 ## Interactive Morning Report
 
+[![View Live Dashboard](https://img.shields.io/badge/View_Live_Dashboard-Open_NightGuard_AI-6366f1?style=for-the-badge)](https://singhshivu.me/nightguard-ai/)
+
 Explore the recorded overnight execution, monitoring timeline,
 repair comparison and verification evidence.
 
