@@ -1,3 +1,4 @@
+import { archiveRepair } from "./repair-archive.js";
 import { fingerprintCandidate } from "./fingerprint.js";
 import { runCandidateTests } from "./sandbox.js";
 
@@ -5,6 +6,7 @@ export async function collectCandidateTestEvidence(
   receipt,
   {
     enabled = false,
+    archive = false,
     fingerprint = fingerprintCandidate,
     testCandidate = runCandidateTests
   } = {}
@@ -35,7 +37,7 @@ export async function collectCandidateTestEvidence(
   const unchanged =
     before.fingerprint === after.fingerprint;
 
-  return {
+  const evidence = {
     taskId: receipt.taskId,
     timestamp: new Date().toISOString(),
     candidate: before,
@@ -44,4 +46,13 @@ export async function collectCandidateTestEvidence(
     passed: unchanged && tests.passed === true,
     mergeAllowed: false
   };
+
+  if (archive === true && evidence.passed) {
+    evidence.archive = await archiveRepair(
+      receipt,
+      evidence
+    );
+  }
+
+  return evidence;
 }

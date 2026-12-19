@@ -217,6 +217,14 @@ export function createDurableAutonomousWorkflow(
         }
       });
 
+      if (
+        !result.output ||
+        result.output.error ||
+        typeof result.output.status !== "string"
+      ) {
+        throw new Error("Autonomous workflow failed; evidence preserved");
+      }
+
       save(reportPath, result.output);
 
       return result.output;
@@ -238,6 +246,14 @@ export function createDurableAutonomousWorkflow(
         { input: checkpoint.state.input },
         { checkpoint }
       );
+
+      if (
+        !result.output ||
+        result.output.error ||
+        typeof result.output.status !== "string"
+      ) {
+        throw new Error("Autonomous workflow failed; evidence preserved");
+      }
 
       save(reportPath, result.output);
 

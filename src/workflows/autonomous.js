@@ -120,7 +120,8 @@ export async function executeAutonomousCycle({
     if (candidate.accepted) {
       try {
         evidence = await testEvidence(receipt, {
-          enabled: true
+          enabled: true,
+          archive: true
         });
       } catch {
         evidence = {
