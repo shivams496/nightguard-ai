@@ -30,7 +30,7 @@ Developers wake up to a maintenance report containing actionable results.
 Explore the recorded overnight execution, monitoring timeline,
 repair comparison and verification evidence.
 
-[Download Interactive Morning Report](docs/morning-report.html)
+[Download Interactive Morning Report](docs/index.html)
 
 Download the HTML file and open it in a browser.
 No additional installation is required.
