@@ -14,3 +14,5 @@ dist/
 runs/
 checkpoints/
 .DS_Store
+
+*:Zone.Identifier

@@ -1,17 +1,286 @@
-# NightGuard AI
+# 🌙 NightGuard AI
 
-You sleep. Your code gets healthier.
+### You sleep. Your code gets healthier.
 
-An autonomous, crash-resilient code maintenance system built for the WeMakeDevs Night Shift Hackathon.
+Autonomous overnight software maintenance powered by Future AGI Omega, Tirion and SonarQube Cloud.
+
+![Runtime](https://img.shields.io/badge/Runtime-8%20Hours-6366f1)
+![Tests](https://img.shields.io/badge/Tests-133%20Passed-22c55e)
+![Cycles](https://img.shields.io/badge/Cycles-32%2F32-22c55e)
+![Approval](https://img.shields.io/badge/Merge-Human%20Approval-orange)
+
+**Built for the WeMakeDevs Night Shift Hackathon**
+
+[Execution Evidence](docs/evidence/overnight-summary.json) |
+[Verified Repair PR](https://github.com/shivams496/nightguard-demo/pull/4) |
+[Demo Repository](https://github.com/shivams496/nightguard-demo)
+
+---
+
+## Overview
+
+NightGuard AI monitors repositories overnight, discovers software defects,
+delegates repairs to AI agents, tests candidate changes in isolation,
+and prepares evidence for human review.
+
+Developers wake up to a maintenance report containing actionable results.
+
+## Interactive Morning Report
+
+Explore the recorded overnight execution, monitoring timeline,
+repair comparison and verification evidence.
+
+[Download Interactive Morning Report](docs/morning-report.html)
+
+Download the HTML file and open it in a browser.
+No additional installation is required.
+
+## Eight-Hour Execution Results
+
+| Metric | Result |
+|---|---|
+| Execution duration | 8 hours |
+| Elapsed seconds | 28,800 |
+| Completed monitoring cycles | 32/32 |
+| Failed cycles | 0 |
+| Interrupted cycles | 0 |
+| Autonomous repair attempts | 1 |
+| Duplicate repair attempts | 0 |
+| Tests before repair | 5/7 |
+| Tests after repair | 7/7 |
+| Automatic merges | 0 |
+
+The controlled demonstration ran from December 18, 2026,
+21:03 UTC to December 19, 2026, 05:03 UTC.
+
+The first cycle generated a repair. Subsequent cycles continued
+monitoring without repeating the same task.
+
+Badges reflect recorded demonstration results.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Nightly Scheduler] --> B[Omega Durable Workflow]
+    B --> C[Scout Agent]
+    D[GitHub Issues] --> C
+    E[SonarQube Cloud] --> C
+    C --> F{Eligible Task}
+    F -->|No| G[Monitoring Report]
+    F -->|Yes| H[Repair Ledger]
+    H --> I[Repair Agent]
+    I --> J[Omega Supervisor]
+    J --> K[Tirion]
+    K --> L[Isolated Git Worktree]
+    L --> M[Candidate Inspection]
+    M --> N[Bubblewrap Sandbox]
+    N --> O[Persistent Repair Archive]
+    O --> P[Verification Agent]
+    P --> Q[Morning Report]
+    G --> Q
+    Q --> R[Human Review]
+    R --> S[Pull Request]
+    S --> T[SonarQube Verification]
+    T --> U[Human Merge Decision]
+```
+
+## Multi-Agent System
+
+| Agent | Responsibility |
+|---|---|
+| Scout | Discover and prioritize repository issues |
+| Repair | Plan and delegate bounded implementation |
+| Verification | Assess candidate evidence and failed checks |
+
+## Technology Integration
+
+### Future AGI Omega
+
+- Multi-agent orchestration
+- Durable workflow checkpoints
+- Supervised subagent execution
+- Persistent execution journals
+- Interrupted workflow recovery
+
+### Tirion
+
+- AI-generated software repairs
+- Controlled implementation tasks
+- Isolated Git worktree execution
+- Repository-specific repair instructions
+
+### SonarQube Cloud
+
+- Code quality issue discovery
+- Baseline quality gate inspection
+- Revision-specific analysis verification
+- Pull request quality gate validation
+
+## Real Repair Demonstration
+
+### Incorrect Percentage Discount
+
+[GitHub Issue #3](https://github.com/shivams496/nightguard-demo/issues/3)
+
+The demonstration repository contained an intentional percentage
+discount defect.
+
+A 10% discount on 200 incorrectly returned 190.
+
+### Before
+
+```javascript
+export function applyDiscount(price, percentage) {
+  return price - percentage;
+}
+```
+
+### AI-Generated Repair
+
+```javascript
+export function applyDiscount(price, percentage) {
+  return price - price * (percentage / 100);
+}
+```
+
+### Regression Results
+
+| Test | Before | After |
+|---|---:|---:|
+| 10% discount on 200 | 190 | 180 |
+| 0% discount on 150 | 150 | 150 |
+| 100% discount on 250 | 150 | 0 |
+| Complete test suite | 5/7 | 7/7 |
+
+Only src/discount.js was modified.
+
+Existing tests and dependencies remained unchanged.
+
+[Review Pull Request #4](https://github.com/shivams496/nightguard-demo/pull/4)
+
+## Reproducibility
+
+The overnight execution recorded a SHA-256 candidate fingerprint
+and successful sandbox test results.
+
+After the original temporary workspace became unavailable,
+an independent autonomous execution reproduced the exact same
+candidate fingerprint against the same base commit.
+
+The reproduced repair was archived, restored into a clean
+worktree and independently tested.
+
+Final pull request verification occurred after the overnight run.
+
+| Verification | Result |
+|---|---|
+| Candidate fingerprint | Exact match |
+| Archived patch | 268 bytes |
+| Restored tests | 7/7 passed |
+| SonarQube PR gate | Passed |
+| Final status | Ready for human review |
+| Automatic merge | Disabled |
+
+## Execution Evidence
+
+| Artifact | Description |
+|---|---|
+| [Overnight Summary](docs/evidence/overnight-summary.json) | Eight-hour execution results |
+| [Monitoring Cycles](docs/evidence/monitoring-cycles.json) | All 32 timestamped cycles |
+| [Repair Patch](docs/evidence/reproduced-repair.patch) | Reproduced source change |
+| [Verification Receipt](docs/evidence/reproduced-repair-verification.json) | Final candidate verification |
+
+## Crash Recovery
+
+Controlled recovery tests cover:
+
+- Process interruption after discovery
+- Process interruption during execution
+- Process interruption after execution
+- Scheduler termination between cycles
+- Scheduler interruption during an active cycle
+- Persistent repair reservations
+- Duplicate execution prevention
+
+## Safety Controls
+
+| Control | Implementation |
+|---|---|
+| Authorization | Repository allowlist |
+| Workspace isolation | Detached Git worktrees |
+| Candidate testing | Bubblewrap sandbox |
+| Network isolation | Separate test network namespace |
+| Credential isolation | Cleared sandbox environment |
+| Integrity | SHA-256 fingerprints |
+| Resource limits | CPU, memory and file limits |
+| Duplicate prevention | Persistent repair ledger |
+| Concurrent execution | File locking |
+| Merge policy | Human approval required |
+
+## Installation
+
+```bash
+git clone https://github.com/shivams496/nightguard-ai.git
+cd nightguard-ai
+npm ci
+mkdir -p runs
+```
+
+### Prerequisites
+
+- Linux with user namespace support
+- Node.js and npm
+- Git and GitHub CLI
+- Bubblewrap and util-linux
+- Omega CLI
+- Tirion CLI
+- Configured AI provider access
+- SonarQube Cloud project
+
+### Validation
+
+```bash
+npm run check
+npm test
+```
+
+### Commands
+
+| Command | Purpose |
+|---|---|
+| npm start | Repository discovery |
+| npm run team | Agent team assessment |
+| npm run nightly:smoke | Short scheduler demonstration |
+| npm run nightly | Live scheduler |
+| npm run demo:discover | Controlled discovery |
+| npm run demo:repair | Single repair cycle |
+| npm run nightly:demo | Overnight demonstration |
+| npm run nightly:resume -- RUN_DIRECTORY | Resume persisted execution |
+
+Live execution requires authentication and authorized repository
+configuration. AI provider usage may be consumed.
+
+The demo requires an authorized local repository clone and a valid
+runs/publish-path configuration.
+
+## Current Limitations
+
+- The reference deployment runs on Linux.
+- Live execution depends on external service availability.
+- The controlled demonstration uses intentionally introduced defects.
+- Pull request publication requires operator intervention.
+- Final merge decisions require human approval.
 
 ## Team
-Shivu Labs - Shivam Singh
 
-## Technology
-- Tirion
-- SonarQube Cloud
-- Future AGI Omega
-- Node.js
+**Shivu Labs**
 
-## Status
-Under active development.
+Shivam Singh — Solo Developer
+
+[GitHub](https://github.com/shivams496) |
+[LinkedIn](https://www.linkedin.com/in/singhshivam-tech)
+
+---
+
+**NightGuard AI — You sleep. Your code gets healthier.**

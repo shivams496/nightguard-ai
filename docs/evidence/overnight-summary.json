@@ -1,0 +1,43 @@
+{
+  "project": "NightGuard AI",
+  "executionMode": "controlled autonomous demonstration",
+  "startedAt": "2026-12-18T21:03:11.432Z",
+  "completedAt": "2026-12-19T05:03:11.535Z",
+  "elapsedSeconds": 28800,
+  "completedCycles": 32,
+  "failedCycles": 0,
+  "interruptedCycles": 0,
+  "repairAttempts": 1,
+  "taskId": "shivams496/nightguard-demo#3",
+  "overnightCandidate": {
+    "algorithm": "sha256",
+    "fingerprint": "9fecaf3a9766e77e0af40c1f9d972f5a865445b0cffc9a54128aab3710203dc3",
+    "baseCommit": "bda11383961a5a2eec85122226823ecada33d70b",
+    "changedFiles": [
+      "src/discount.js"
+    ]
+  },
+  "overnightTests": {
+    "engine": "bubblewrap",
+    "totalTests": 7,
+    "passedTests": 7,
+    "failedTests": 0,
+    "status": "tests_passed",
+    "passed": true,
+    "startedAt": "2026-12-18T21:03:41.275Z",
+    "completedAt": "2026-12-18T21:03:41.405Z"
+  },
+  "overnightVerificationStatus": "awaiting_verification",
+  "independentReproduction": {
+    "fingerprintMatched": true,
+    "archivedPatchBytes": 268,
+    "patchSha256": "ea91e9c4dd7881f49719addafc787010d3c6ede76ac32daa9c13237fad64892f",
+    "verifiedRevision": "c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1",
+    "pullRequest": 4,
+    "qualityGate": "OK",
+    "verificationStatus": "ready_for_human_review"
+  },
+  "automaticMerges": 0,
+  "humanApprovalRequired": true,
+  "mergeAllowed": false
+}

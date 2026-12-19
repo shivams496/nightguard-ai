@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NightGuard AI • Morning report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#19324a,transparent 55%),#09111d;color:#edf5ff;font:16px/1.55 system-ui}main{max-width:1040px;margin:auto;padding:4vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #334355;padding-bottom:20px}small,footer,p{color:#adbed2}strong,a,summary{color:#69ebca}h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.05em;margin:25px 0 0}h2{font-size:20px;margin:0 0 12px}section,article{background:#101e30;border:1px solid #293b50;padding:22px;border-radius:16px;margin:16px 0}article{flex:1;min-width:140px;margin:0}b{display:block;font-size:32px}#bars{display:grid;grid-template-columns:repeat(32,1fr);gap:4px;margin:20px 0}button{background:#398c88;color:white;border:none;border-radius:5px;height:50px;cursor:pointer;padding:0}button:first-child{background:#ecb660;color:#102032}button:hover,button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}output{display:block;padding:12px;background:#081320;border-radius:8px}code{overflow-wrap:anywhere;font-size:14px}del,ins{display:block;text-decoration:none;padding:7px 12px;color:#fca8ae;background:#381e2e}ins{color:#89efc3;background:#10352f}summary{cursor:pointer}footer{font-size:13px;margin:24px 0}@media(max-width:760px){#bars{grid-template-columns:repeat(8,1fr);gap:8px}button{height:36px}section{padding:16px}}
+</style><main>
+<header><strong>◒　NightGuard AI</strong><small>SHIVU LABS　 /　 19 DEC 2026　 ·　 IST</small></header>
+<h1>Morning report</h1>
+<p>NightGuard monitored the demo repository from 02:33 to 10:33 IST. It attempted one repair and left the merge decision to a reviewer.</p>
+<div class="row"><article><small>Monitoring</small><b>8 hours</b></article><article><small>Cycles completed</small><b>32 / 32</b></article><article><small>Sandbox tests</small><b>7 / 7</b></article><article><small>Auto-merges</small><b>0</b></article></div>
+<section><div class="row"><h2>Overnight activity</h2><small>0 failures　 ·　 0 interruptions</small></div>
+<small>Select a cycle to inspect it. Gold marks the repair attempt. Green marks monitoring only.</small>
+<div id="bars"></div><output id="detail"></output>
+<p>Each cycle found one issue. The first used the run’s single repair allowance. The candidate passed local tests and awaited revision-specific verification.</p></section>
+<section><div class="row"><h2>Discount calculation</h2><a href="https://github.com/shivams496/nightguard-demo/issues/3">Issue #3 ↗</a></div>
+<p>For a price of 200, a 10% discount should subtract 20. The original function subtracted 10. The fix brought the regression suite from 5 to 7 passing tests.</p>
+<code>src/discount.js<del>− return price - percentage;</del><ins>+ return price - price * (percentage / 100);</ins></code></section>
+<section><div class="row"><h2>Follow-up verification</h2><strong>Ready for human review</strong></div>
+<p>The original temporary workspace was lost. A separate repair run reproduced the overnight fingerprint. The archived patch was restored in a clean worktree and passed all seven tests. At 18:50 IST, the verification receipt confirmed the SonarCloud check for commit c753615.</p>
+<details><summary>Compare recorded identifiers</summary><p>Candidate fingerprint, both runs<br><code>9fecaf3a9766e77e0af40c1f9d972f5a865445b0cffc9a54128aab3710203dc3</code></p><p>Reproduced patch · 268 bytes · SHA-256<br><code>ea91e9c4dd7881f49719addafc787010d3c6ede76ac32daa9c13237fad64892f</code></p><p>PR head<br><code>c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1</code></p></details>
+<p><a href="https://github.com/shivams496/nightguard-demo/pull/4">Review pull request #4 ↗</a></p></section>
+<footer>Recorded demo · Snapshot from scheduler and verification reports<a href="https://github.com/shivams496/nightguard-ai">Source repository ↗</a></footer></main>
+<script>
+const times='023311 024847 030351 031855 033358 034901 040404 041910 043414 044916 050418 051920 053422 054924 060425 061927 063429 064931 070433 071934 073436 074938 080440 081942 083444 084946 090448 091949 093451 094953 100455 101957'.split(' ');
+const bars=document.querySelector('#bars'),detail=document.querySelector('#detail');
+times.forEach((t,i)=>{
+ const b=document.createElement('button'),time=t.match(/../g).join(':');
+ b.textContent=i+1;b.title='Cycle '+(i+1)+' at '+time+' IST';
+ b.setAttribute('aria-label',b.title);
+ b.onclick=()=>{for(const el of bars.children)el.setAttribute('aria-pressed',String(el===b));
+ detail.textContent=b.title+' · Completed · 1 issue found · '+(i?'0 selected':'1 selected · 7/7 tests passed')};
+ bars.append(b)
+});bars.firstChild.click();
+</script></html>

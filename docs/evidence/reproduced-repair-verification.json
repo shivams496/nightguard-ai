@@ -1,0 +1,46 @@
+{
+  "taskId": "shivams496/nightguard-demo#3",
+  "timestamp": "2026-12-19T13:20:39.741Z",
+  "candidateRevision": "c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1",
+  "baseCommit": "bda11383961a5a2eec85122226823ecada33d70b",
+  "patchHash": "ea91e9c4dd7881f49719addafc787010d3c6ede76ac32daa9c13237fad64892f",
+  "changedFiles": [
+    "src/discount.js"
+  ],
+  "checks": {
+    "candidateReady": true,
+    "permittedChanges": true,
+    "automatedTests": true,
+    "matchingRevision": true,
+    "qualityGate": true
+  },
+  "verified": true,
+  "status": "ready_for_human_review",
+  "tests": {
+    "engine": "bubblewrap",
+    "totalTests": 7,
+    "passedTests": 7,
+    "failedTests": 0,
+    "status": "tests_passed",
+    "passed": true,
+    "startedAt": "2026-12-19T13:20:36.062Z",
+    "completedAt": "2026-12-19T13:20:36.220Z"
+  },
+  "prEvidence": {
+    "repository": "shivams496/nightguard-demo",
+    "projectKey": "shivams496_nightguard-demo",
+    "pullRequest": 4,
+    "candidateRevision": "c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1",
+    "checkRevision": "c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1",
+    "checkId": 155796057145,
+    "completedAt": "2026-12-19T13:15:23Z",
+    "evidenceSource": "github-sonarcloud-check",
+    "stableRevision": true,
+    "status": "OK",
+    "passed": true,
+    "mergeAllowed": false
+  },
+  "overnightFingerprintMatched": true,
+  "humanApprovalRequired": true,
+  "mergeAllowed": false
+}
