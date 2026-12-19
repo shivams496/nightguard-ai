@@ -1,32 +1,241 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NightGuard AI • Morning report</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NightGuard AI | Night shift replay</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#19324a,transparent 55%),#09111d;color:#edf5ff;font:16px/1.55 system-ui}main{max-width:1040px;margin:auto;padding:4vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #334355;padding-bottom:20px}small,footer,p{color:#adbed2}strong,a,summary{color:#69ebca}h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.05em;margin:25px 0 0}h2{font-size:20px;margin:0 0 12px}section,article{background:#101e30;border:1px solid #293b50;padding:22px;border-radius:16px;margin:16px 0}article{flex:1;min-width:140px;margin:0}b{display:block;font-size:32px}#bars{display:grid;grid-template-columns:repeat(32,1fr);gap:4px;margin:20px 0}button{background:#398c88;color:white;border:none;border-radius:5px;height:50px;cursor:pointer;padding:0}button:first-child{background:#ecb660;color:#102032}button:hover,button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}output{display:block;padding:12px;background:#081320;border-radius:8px}code{overflow-wrap:anywhere;font-size:14px}del,ins{display:block;text-decoration:none;padding:7px 12px;color:#fca8ae;background:#381e2e}ins{color:#89efc3;background:#10352f}summary{cursor:pointer}footer{font-size:13px;margin:24px 0}@media(max-width:760px){#bars{grid-template-columns:repeat(8,1fr);gap:8px}button{height:36px}section{padding:16px}}
-</style><main>
-<header><strong>◒　NightGuard AI</strong><small>SHIVU LABS　 /　 19 DEC 2026　 ·　 IST</small></header>
-<h1>Morning report</h1>
-<p>NightGuard monitored the demo repository from 02:33 to 10:33 IST. It attempted one repair and left the merge decision to a reviewer.</p>
-<div class="row"><article><small>Monitoring</small><b>8 hours</b></article><article><small>Cycles completed</small><b>32 / 32</b></article><article><small>Sandbox tests</small><b>7 / 7</b></article><article><small>Auto-merges</small><b>0</b></article></div>
-<section><div class="row"><h2>Overnight activity</h2><small>0 failures　 ·　 0 interruptions</small></div>
-<small>Select a cycle to inspect it. Gold marks the repair attempt. Green marks monitoring only.</small>
-<div id="bars"></div><output id="detail"></output>
-<p>Each cycle found one issue. The first used the run’s single repair allowance. The candidate passed local tests and awaited revision-specific verification.</p></section>
-<section><div class="row"><h2>Discount calculation</h2><a href="https://github.com/shivams496/nightguard-demo/issues/3">Issue #3 ↗</a></div>
-<p>For a price of 200, a 10% discount should subtract 20. The original function subtracted 10. The fix brought the regression suite from 5 to 7 passing tests.</p>
-<code>src/discount.js<del>− return price - percentage;</del><ins>+ return price - price * (percentage / 100);</ins></code></section>
-<section><div class="row"><h2>Follow-up verification</h2><strong>Ready for human review</strong></div>
-<p>The original temporary workspace was lost. A separate repair run reproduced the overnight fingerprint. The archived patch was restored in a clean worktree and passed all seven tests. At 18:50 IST, the verification receipt confirmed the SonarCloud check for commit c753615.</p>
-<details><summary>Compare recorded identifiers</summary><p>Candidate fingerprint, both runs<br><code>9fecaf3a9766e77e0af40c1f9d972f5a865445b0cffc9a54128aab3710203dc3</code></p><p>Reproduced patch · 268 bytes · SHA-256<br><code>ea91e9c4dd7881f49719addafc787010d3c6ede76ac32daa9c13237fad64892f</code></p><p>PR head<br><code>c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1</code></p></details>
-<p><a href="https://github.com/shivams496/nightguard-demo/pull/4">Review pull request #4 ↗</a></p></section>
-<footer>Recorded demo · Snapshot from scheduler and verification reports<a href="https://github.com/shivams496/nightguard-ai">Source repository ↗</a></footer></main>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffce84;--mint:#80e7c1;--line:#ffffff24;--soft:#b7bfd4}
+body{margin:0;background:#080e1c;color:#faf9ff;font:16px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(88%,1180px);margin:auto}
+header,nav,.row,footer,.actions,.brand{display:flex;align-items:center;gap:18px}
+header,.row,footer{justify-content:space-between}
+header{height:78px;border-bottom:1px solid var(--line)}
+.brand{font-weight:730;font-size:21px;letter-spacing:-.8px;gap:9px}
+.brand span,em,.gold{color:var(--gold)}
+nav{gap:28px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:600 14px system-ui}
+button,.btn{border:1px solid var(--line);border-radius:10px;background:#11192bbd;padding:12px 18px}
+button:hover,.btn:hover{border-color:var(--gold);filter:brightness(1.15)}
+a:hover{color:var(--gold)}
+.primary{background:var(--gold);color:#171427;border-color:transparent}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+#sky{position:absolute;inset:0 0 auto;z-index:-1;height:570px;overflow:hidden}
+canvas{width:100%;height:100%}
+#sky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080e1cf5 0%,#080e1cbd 29%,transparent 67%),linear-gradient(#080e1c90,transparent 27%,transparent 68%,#080e1c)}
+.hero{padding:60px 0 56px}
+small,.label,time{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase;color:var(--soft)}
+.label{color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(56px,5.6vw,84px);line-height:1.02;letter-spacing:-.06em;margin:17px 0}
+em{font:italic 1.06em/1 Georgia,serif;letter-spacing:-.055em}
+p{color:#c6ccdc;max-width:54ch;margin:12px 0 23px}
+.panel{border:1px solid var(--line);background:linear-gradient(115deg,#141d32db,#0e1526ed);border-radius:20px;padding:26px 32px;margin-bottom:22px;box-shadow:0 16px 50px #03071033}
+h2{font-size:24px;letter-spacing:-.8px}
+h3{font-size:19px}
+.green{color:var(--mint)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.stats div{padding-left:15%;border-left:1px solid var(--line)}
+.stats div:first-child{border:0;padding:0}
+b{font-size:32px;letter-spacing:-1.2px;display:block;font-weight:580}
+.stats span,footer,.muted{color:var(--soft);font-size:14px}
+#track{display:grid;grid-template-columns:repeat(32,1fr);gap:5px;margin:15px 0 6px}
+#track button{height:40px;padding:0;border:0;background:#425d75;border-radius:5px}
+#track button.past{background:#669eac}
+#track button:first-child{background:var(--gold)}
+#track button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#track button:hover{background:white}
+time{font-size:11px;letter-spacing:.4px}
+#detail{display:block;margin-top:16px;font-size:15px;color:#dae3ff}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;margin-top:22px}
+code{display:block;font:14px/1.7 monospace;overflow-wrap:anywhere;padding:12px;background:#070d19;border-radius:8px}
+del,ins{text-decoration:none;display:block;padding:6px;color:#ffa29a;background:#fa767611}
+ins{color:var(--mint);background:#7be8af12}
+select{width:100%;padding:12px;background:#0b1221;border:1px solid #404a61;border-radius:8px;font:inherit;margin:9px 0 15px}
+summary{cursor:pointer;color:var(--gold);margin-bottom:12px}
+footer{padding:16px 0 50px}
+dialog{color:inherit;background:radial-gradient(ellipse at top right,#323359,transparent 70%),#0c1324;border:1px solid #ffffff38;border-radius:22px;padding:clamp(20px,4vw,58px);width:min(90%,960px)}
+dialog::backdrop{background:#040912dc;backdrop-filter:blur(9px)}
+dialog h2{font-size:clamp(34px,5vw,66px);line-height:1.06;letter-spacing:-.05em;margin:32px 0 18px}
+dialog p{font-size:clamp(17px,2vw,24px);max-width:58ch}
+#proof{color:var(--mint);font:600 clamp(15px,2vw,24px)/1.6 monospace;margin:30px 0;overflow-wrap:anywhere}
+@media(max-width:800px){
+nav a{display:none}.split{grid-template-columns:1fr}.panel{padding:20px}.hero{padding:158px 0 34px}
+#sky{height:480px}#sky:after{background:linear-gradient(0deg,#080e1c 0%,#080e1cc7 42%,transparent 77%,#080e1ca8)}
+canvas{width:850px;position:absolute;right:-92px;height:360px}
+h1{font-size:clamp(43px,10vw,60px)}.stats{grid-template-columns:1fr 1fr;gap:12px}.stats div{padding:0;border:0}
+#track{grid-template-columns:repeat(8,1fr)}#track button{height:28px}.mid{display:none}
+.row,.actions,footer{flex-wrap:wrap;gap:10px}button,.btn{padding:11px 12px}h2{font-size:21px}.brand{font-size:18px}
+}
+</style>
+<div id="sky"><canvas aria-hidden="true"></canvas></div>
+<header>
+<div class="brand"><svg width="34" height="36" viewBox="0 0 36 38" fill="none" aria-hidden="true"><path d="M18 2 33 8V17Q32 29 18 36Q4 29 3 17V8Z" stroke="#ffce84" stroke-width="2"/><path d="M17 9A9 9 0 1 0 26 22Q14 23 17 9" fill="#ffce84"/><path d="M23 9l1.2 4 4 1-4 1-1.2 4-1-4-4-1 4-1z" fill="white"/></svg>NightGuard <span>AI</span></div>
+<nav><a href="#run">Timeline</a><a href="#fix">Repair</a><a href="#evidence">Evidence</a><button id="present">▣　Present</button></nav>
+</header>
+<main>
+<section class="hero">
+<div class="label">☾　Recorded run　 /　 19 Dec 2026</div>
+<h1>Eight hours.<br><em>One repair.</em></h1>
+<p>NightGuard watched the demo repository overnight, fixed a discount bug and left the merge to a human.</p>
+<div class="actions"><button class="primary" id="play">▶　Replay shift</button><a class="btn" href="#fix">Inspect repair　↓</a></div>
+</section>
+<section class="panel" id="run">
+<div class="stats">
+<div><span>Monitoring time</span><b>8h 00m</b></div>
+<div><span>Cycles completed</span><b>32 / 32</b></div>
+<div><span>Sandbox tests</span><b class="green">7 / 7</b></div>
+<div><span>Auto-merges</span><b>0</b></div>
+</div>
+<div class="row"><h2>Shift timeline</h2><span class="muted"><span class="gold">●</span> Repair　 <span style="color:#669eac">●</span> Monitoring　 <button id="toggle">▶ Play</button></span></div>
+<div id="track" aria-label="Recorded cycles"></div>
+<div class="row"><time>02:33 IST</time><time class="mid">04:33</time><time class="mid">06:33</time><time class="mid">08:33</time><time>10:33 IST</time></div>
+<output id="detail" aria-live="off"></output>
+</section>
+<section id="fix" class="panel">
+<div class="row"><h2>Percentage discount</h2><a class="gold" href="https://github.com/shivams496/nightguard-demo/issues/3">Issue #3 ↗</a></div>
+<div class="split"><div><small>Tirion · src/discount.js</small>
+<p>The demo function subtracted the percentage as a flat amount. The patch calculates the discount from the price.</p>
+<code><del>− return price - percentage;</del><ins>+ return price - price * (percentage / 100);</ins></code></div>
+<div><label for="example" class="label">Try a regression case</label>
+<select id="example"><option value="200,10">10% off 200</option><option value="250,100">100% off 250</option><option value="150,0">0% off 150</option></select>
+<div class="row"><div>Before<b id="before"></b></div>→<div>After<b class="green" id="after"></b></div><div>Expected<b id="expected"></b></div></div>
+<p class="muted">Recorded suite · 5/7 before → 7/7 after</p></div></div>
+</section>
+<section id="evidence" class="panel">
+<div class="row"><h2>Verification trail</h2><a class="btn" href="https://github.com/shivams496/nightguard-demo/pull/4">Review PR #4 ↗</a></div>
+<div class="split"><div><small>02:33 IST · Overnight</small><h3>Sandbox passed</h3><p>All seven tests passed in Bubblewrap. Omega continued monitoring for 31 more cycles without repeating the repair. Verification of the exact revision was still pending.</p></div>
+<div><small>18:50 IST · Follow-up</small><h3 class="green">Ready for human review</h3><p>After the temporary workspace was lost, a separate run reproduced the same candidate fingerprint. The restored patch passed all seven tests in a clean worktree. SonarQube Cloud passed revision c753615.</p></div></div>
+<details><summary>Compare recorded identifiers</summary>
+<p>Candidate fingerprint, both runs<br><code>9fecaf3a9766e77e0af40c1f9d972f5a865445b0cffc9a54128aab3710203dc3</code></p><p>Reproduced patch · 268 bytes · SHA-256<br><code>ea91e9c4dd7881f49719addafc787010d3c6ede76ac32daa9c13237fad64892f</code></p><p>PR head<br><code>c7536152ee7210b6e4b3d8ba1c09fb76951b2ff1</code></p></details>
+</section>
+</main>
+<footer>Shivam Singh　 /　 Night Shift Hackathon <a href="https://github.com/shivams496/nightguard-ai/blob/main/docs/evidence/overnight-summary.json">Run JSON ↗</a><a href="https://github.com/shivams496/nightguard-ai">GitHub repository ↗</a></footer>
+<dialog aria-labelledby="title"><div class="row"><small id="chapter"></small><button id="close">Close ×</button></div>
+<h2 id="title"></h2><p id="story"></p><div id="proof"></div>
+<div class="row"><button id="prev">← Back</button><small class="mid">Use ← → to navigate</small><button id="next" class="primary"></button></div></dialog>
 <script>
+const $=id=>document.getElementById(id);
+
 const times='023311 024847 030351 031855 033358 034901 040404 041910 043414 044916 050418 051920 053422 054924 060425 061927 063429 064931 070433 071934 073436 074938 080440 081942 083444 084946 090448 091949 093451 094953 100455 101957'.split(' ');
-const bars=document.querySelector('#bars'),detail=document.querySelector('#detail');
-times.forEach((t,i)=>{
- const b=document.createElement('button'),time=t.match(/../g).join(':');
- b.textContent=i+1;b.title='Cycle '+(i+1)+' at '+time+' IST';
+
+const slides=[
+['The bug','What should 10% off 200 cost?','The demo function returned 190. It treated 10% as a flat discount of 10. Two of seven tests failed.','Expected 180   /   Returned 190'],
+['The repair','One line changed.','Omega coordinated the repair. Tirion edited the discount function in an isolated Git worktree. The tests and dependencies stayed untouched.','return price - price * (percentage / 100);'],
+['The night shift','One repair was enough.','All seven tests passed in the sandbox. The scheduler kept checking the issue, but the one-repair limit prevented repeat attempts.','32 cycles · 0 failures · 0 interruptions'],
+['The follow-up','Could we reproduce it?','The original workspace was lost. A second run produced the same fingerprint. We restored the archived patch, retested it and checked the exact PR revision with SonarQube Cloud.','7/7 passed · c753615 · Quality gate OK'],
+['The handoff','A human decides.','NightGuard left the patch in pull request #4 for review. The reviewer can inspect the change, reproduce the calculation and check the recorded evidence.','1 file changed · 0 automatic merges']
+];
+const modal=document.querySelector('dialog');
+let page=0,index=0,timer;
+function show(n){
+ page=Math.max(0,n);
+ const [name,title,story,proof]=slides[page];
+ $('chapter').textContent='NightGuard AI / 0'+(page+1)+' of 05 · '+name;
+ $('title').textContent=title;$('story').textContent=story;$('proof').textContent=proof;
+ $('prev').disabled=!page;$('next').textContent=page===4?'Inspect repair ↓':'Next →';
+}
+$('present').onclick=()=>{pause();show(0);modal.showModal()};
+$('close').onclick=()=>modal.close();
+$('prev').onclick=()=>show(page-1);
+$('next').onclick=()=>{if(page<4)show(page+1);else{modal.close();$('fix').scrollIntoView()}};
+modal.onkeydown=e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()};
+$('example').onchange=()=>{
+ const [p,d]=$('example').value.split(',').map(Number);
+ $('before').textContent=p-d;$('after').textContent=p-p*(d/100);
+ $('expected').textContent=[180,0,150][$('example').selectedIndex];
+};
+$('example').onchange();
+const buttons=times.map((t,i)=>{
+ const b=document.createElement('button');
+ b.title='Cycle '+(i+1)+' at '+t.match(/../g).join(':')+' IST';
  b.setAttribute('aria-label',b.title);
- b.onclick=()=>{for(const el of bars.children)el.setAttribute('aria-pressed',String(el===b));
- detail.textContent=b.title+' · Completed · 1 issue found · '+(i?'0 selected':'1 selected · 7/7 tests passed')};
- bars.append(b)
-});bars.firstChild.click();
+ b.onclick=()=>{pause();select(i)};
+ $('track').append(b);return b
+});
+function select(i){
+ index=i;
+ buttons.forEach((b,k)=>{b.classList.toggle('past',k<=i);b.setAttribute('aria-pressed',k===i)});
+ $('detail').textContent=buttons[i].title+' · '+(i?'Monitoring only · 1 issue · No repeat repair':'Issue #3 selected · 7/7 sandbox tests passed');
+ draw(i/31);
+}
+function pause(){clearInterval(timer);timer=null;$('toggle').textContent='▶ Play';$('play').textContent='▶　Replay shift'}
+function play(){
+ if(timer)return pause();
+ if(index===31)select(0);
+ $('toggle').textContent='Ⅱ Pause';$('play').textContent='Ⅱ　Pause replay';
+ timer=setInterval(()=>{select(index+1);if(index===31)pause()},480)
+}
+$('toggle').onclick=play;
+$('play').onclick=()=>{if(!timer){select(0);$('run').scrollIntoView({block:'nearest'})}play()};
+// Draw the lookout at the selected point in the recorded shift.
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+function draw(progress){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio,2);
+ canvas.width=w*r;canvas.height=h*r;c.scale(r,r);
+ let seed=196;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const fill=(color,x,y,a,b)=>{c.fillStyle=color;c.fillRect(x,y,a,b)};
+ function disc(x,y,s,color){c.beginPath();c.arc(x,y,s,0,Math.PI*2);c.fillStyle=color;c.fill()}
+ function poly(color,...pts){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.fillStyle=color;c.fill()}
+ function line(x,y,X,Y,color,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ function glow(x,y,s,col){const g=c.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,col);g.addColorStop(1,'transparent');disc(x,y,s,g)}
+ const grad=c.createLinearGradient(0,0,0,h*.8);
+ ['#0a1330','#273369','#865f9e','#ffad83','#ffd495'].forEach((v,i)=>grad.addColorStop(i/4,v));
+ fill(grad,0,0,w,h);
+ c.globalAlpha=progress;fill('#70c5ff',0,0,w,h);c.globalAlpha=1;
+ for(let i=0;i<730;i++){
+ const x=rand()*w,y=rand()*h*.59,s=rand()**5*1.2+.22;
+ c.globalAlpha=(1-progress)*rand();disc(x,y,s,'white');
+ if(s>1.26){line(x-4,y,x+4,y,'#fff9');line(x,y-4,x,y+4,'#fff9')}
+ }
+ c.globalAlpha=1;
+ const mx=w*.666,my=h*(.305+progress*.48),R=h*.075;
+ glow(mx,my,R*3,'#ffd8b458');
+ c.beginPath();c.arc(mx,my,R,-.18,4.02);c.bezierCurveTo(mx-R*1.05,my+R*.55,mx+R*.34,my+R*.99,mx+R*Math.cos(.18),my-R*Math.sin(.18));c.closePath();c.fillStyle='#fff2d5';c.fill();
+ if(progress>.28){const y=h*(.99-progress*.71);glow(w*.88,y,180,'#ffce88');disc(w*.88,y,R,'#ffffdb')}
+ for(let i=0;i<60;i++){
+ let x=rand()*w,y=h*(.37+rand()*.28),l=rand()*160;
+ poly('#ffd8cb19',x,y,x+l,y-rand()*4,x+l*1.45,y+1,x+l*.6,y+rand()*4)
+ }
+ const dark='#080e1c';
+ function pine(x,y,size,color){
+ fill(color,x-size*.018,y-size*.76,size*.036,size*.76);
+ for(let k=0;k<9;k++){
+ const a=y-size+k*.09*size,b=size*(.05+k*.015);
+ poly(color,x,a,x-b*rand()*.55-b*.63,a+size*.21,x,a+size*.17,x+b,a+size*.23)
+ }}
+ const tx=w*.795;
+ for(let layer=0;layer<5;layer++){
+ const col=['#846084','#584777','#343362','#1a2144',dark][layer];
+ let noise=0;
+ for(let x=0;x<w+2;x+=2){
+ noise=noise*.95+(rand()-.5)*4;
+ let y=h*(.565+layer*.069+.054*Math.sin(x/99+layer*2)+.018*Math.cos(x/25+layer)) +noise;
+ if(layer===4)y=h*(.70+Math.min(.32,Math.abs(x-tx)/w*1.8))+noise*.52;
+ fill(col,x,y,2.2,h);
+ if(layer>1&&rand()<.53&&(layer!==4||Math.abs(x-tx)>h*.09))pine(x,y+3,(.12+rand())*(layer===4?65:layer*5),col);
+ }
+ }
+ c.save();c.translate(tx,h*.718);c.scale(h/560,h/560);
+ const ink='#0a0d21';
+ for(let side of [-1,1]){
+ line(side*42,12,side*28,-159,ink,7);
+ for(let j=0;j<3;j++){let y=-150+50*j;line(side*(29+j*4),y,-side*(32+j*4),y+50,ink,4);line(-34,y,34,y,ink,4)}
+ }
+ for(let j=0;j<18;j++)line(-34+j*2,-j*8,-24+j*2,-j*8,ink,2);
+ fill(ink,-56,-162,112,9);fill(ink,-39,-203,78,43);
+ fill('#ffab54',-35,-199,70,23);
+ for(let x=-34;x<36;x+=10){fill('#ffe898',x,-198,7,18);fill(ink,x+7,-201,2,25)}
+ glow(1,-188,64,'#ffad4566');
+ poly(ink,-52,-201,-20,-218,22,-218,52,-201);
+ line(19,-217,19,-263,ink,2);line(14,-241,24,-241,ink,2);
+ glow(19,-263,12,'#ff6558');disc(19,-263,2,'#ff9585');
+ for(let x=-54;x<=54;x+=9)line(x,-160,x,-173,ink,2);
+ line(-56,-173,56,-173,ink,2);
+ c.restore();
+ for(let j=0;j<48;j++)pine(w-rand()*w*.125,h*.89,rand()*h*.4,dark);
+}
+select(0);
+window.addEventListener('resize',()=>draw(index/31));
 </script></html>
