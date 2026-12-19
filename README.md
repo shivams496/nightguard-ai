@@ -37,6 +37,36 @@ repair comparison and verification evidence.
 Download the HTML file and open it in a browser.
 No additional installation is required.
 
+## Reproduce the restart test
+
+[SonarQube project](https://sonarcloud.io/project/overview?id=shivams496_nightguard-ai) · [32 timestamped cycles](docs/evidence/monitoring-cycles.json) · [PR verification receipt](docs/evidence/reproduced-repair-verification.json) · [ISC license](LICENSE)
+
+From a clean checkout on Linux with Node.js 24 and npm, run these commands in the repository root. The recovery test uses the real Omega workflow with controlled discovery and execution functions. It does not call a paid model or write to GitHub.
+
+```bash
+npm ci --ignore-scripts
+node --test tests/autonomous-recovery.test.js
+```
+
+To inspect one restart manually, run the following in the same interactive Bash session. The first worker intentionally terminates itself with SIGKILL. A shell message saying `Killed` and exit status 137 are expected. Keep the temporary directory for the second command.
+
+```bash
+DIR=$(mktemp -d)
+node tests/fixtures/autonomous-crash-worker.mjs "$DIR" after-discovery
+cat "$DIR/effects.jsonl"
+```
+
+The first log should contain only `discovery`. Resume with the same directory.
+
+```bash
+node tests/fixtures/autonomous-crash-worker.mjs "$DIR" resume
+cat "$DIR/effects.jsonl"
+```
+
+Expect `cycle_completed`, `mergeAllowed: false`, and exactly two log entries in order, one discovery and one execution. An interrupted execution with uncertain side effects is blocked for review. The eight-hour demonstration had no interruptions. These crash tests are separate.
+
+Follow the implementation from [Omega checkpoints](src/workflows/durable-autonomous.js) through [repair orchestration](src/workflows/autonomous.js) to [Tirion delegation](src/services/delegation.js).
+
 ## Eight-Hour Execution Results
 
 | Metric | Result |
