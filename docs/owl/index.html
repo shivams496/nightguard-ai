@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NightGuard AI · The Night Shift</title>
+<meta name="description" content="Replay eight hours of autonomous software maintenance. Follow NightGuard from a failed discount test to a patch ready for human review.">
+<link rel="preload" href="night.webp" as="image">
+<link rel="preload" href="idle.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="replay.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 42 42"><path d="M21 12Q16 6 3 5l3 9Q3 31 21 38q18-7 15-24l3-9q-13 1-18 7ZM6 12q14 0 15 12 1-12 15-12M19 25l2 4 2-4"/><circle cx="13.5" cy="20" r="2.2" fill="currentColor"/><circle cx="28.5" cy="20" r="2.2" fill="currentColor"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="rewind" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.6 6M4 5v6h6"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><path d="M2 17h20M6 21h12M5 16a7 7 0 1 1 14 0M12 2v3M2 7l2 2m18-2-2 2"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-15v18m5-14v10m5-7v4"/></symbol>
+</svg>
+<main>
+<div id="scene" aria-hidden="true">
+<div id="scenery"><div id="sunrise"></div><div id="shade"></div><div id="sparks"></div>
+<div id="shadow"></div><div id="bird"><img id="frame" src="idle.webp" alt="" draggable="false"><div id="glow"></div></div></div>
+</div>
+<header>
+<a class="brand" href="./" aria-label="NightGuard AI home"><svg><use href="#logo"/></svg>NightGuard <span>AI</span></a>
+<nav><button id="audio" aria-pressed="false" aria-label="Forest sound" title="Toggle forest sound"><svg><use href="#sound"/></svg><span>Sound off</span></button>
+<a class="outline" href="../index.html">Morning report <svg><use href="#up"/></svg></a></nav>
+</header>
+<section id="copy" aria-label="Shift replay">
+<div id="kicker"><span></span><span id="tag">Overnight code maintenance</span></div>
+<h1 id="heading">You sleep.<br><i>I keep watch.</i></h1>
+<p id="desc">While you slept, NightGuard monitored a repository for eight hours and tested a fix for a discount bug.</p>
+<div id="actions"><button class="primary" id="start"><svg><use href="#play"/></svg><span>Replay night shift</span></button>
+<button id="proof">View evidence <svg><use href="#arrow"/></svg></button></div>
+</section>
+<section class="deck" aria-label="Timeline">
+<div class="labels"><div class="record"><span></span> Recorded run <small> / &nbsp; 19 Dec 2026</small></div><div id="status">32 cycles &nbsp; · &nbsp; 1 repair &nbsp; · &nbsp; 7/7 tests passed</div></div>
+<div class="scrub">
+<svg><use href="#moon"/></svg>
+<div id="rail"><div id="ticks"></div><div id="cursor"></div>
+<input id="range" type="range" min="0" max="32" step="1" value="0" aria-label="Inspect cycles and follow-up"></div>
+<svg><use href="#sun"/></svg>
+</div>
+<div class="ends"><span>02:33 IST</span><div><button class="round" id="back" aria-label="Previous cycle"><svg><use href="#prev"/></svg></button><output id="position">8 hours</output><button class="round" id="forward" aria-label="Next cycle"><svg class="flip"><use href="#prev"/></svg></button></div><span>10:33 IST</span></div>
+</section>
+</main>
+<dialog aria-labelledby="title">
+<div class="line"><span class="caps">Recorded run &nbsp; / &nbsp; 19 DEC 2026</span><button class="round" id="close" aria-label="Close evidence">×</button></div>
+<h2 id="title">The repair trail</h2>
+<div class="entry"><b>02:33 IST &nbsp; / &nbsp; Issue #3</b><p>The demo function returned 190 for 10% off 200. Tirion changed one line in an isolated worktree.</p>
+<code><del>− return price - percentage;</del><ins>+ return price - price * (percentage / 100);</ins></code></div>
+<div class="entry"><b>10:33 IST &nbsp; / &nbsp; End of shift</b><p>Omega coordinated 32 cycles. The first used the single repair allowance. Seven sandbox tests passed. The revision check was still pending.</p></div>
+<div class="entry"><b>18:50 IST &nbsp; / &nbsp; Separate verification</b><p>After the temporary workspace was lost, a second run reproduced the same fingerprint. The restored patch passed seven tests. The receipt confirmed SonarQube passed revision c753615. A human decides whether to merge.</p></div>
+<div class="links"><a href="https://github.com/shivams496/nightguard-ai/blob/main/docs/evidence/monitoring-cycles.json">Cycle log ↗</a><a href="https://github.com/shivams496/nightguard-ai/blob/main/docs/evidence/reproduced-repair-verification.json">Receipt ↗</a><a href="https://github.com/shivams496/nightguard-demo/pull/4">Pull request #4 ↗</a></div>
+</dialog>
+</body></html>
