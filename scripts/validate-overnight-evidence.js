@@ -42,11 +42,11 @@ export function readEvidence() {
 }
 
 function utcTime(value) {
-  if (typeof value !== "string") return NaN;
+  if (typeof value !== "string") return Number.NaN;
   const time = Date.parse(value);
-  if (!Number.isFinite(time)) return NaN;
+  if (!Number.isFinite(time)) return Number.NaN;
   const canonical = new Date(time).toISOString();
-  return value === canonical || value === canonical.replace(/\.000Z$/, "Z") ? time : NaN;
+  return value === canonical || value === canonical.replace(/\.000Z$/, "Z") ? time : Number.NaN;
 }
 
 function verifyDuration(summary) {
