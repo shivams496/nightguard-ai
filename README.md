@@ -25,6 +25,27 @@ and prepares evidence for human review.
 
 Developers wake up to a maintenance report containing actionable results.
 
+## Night Shift run log
+
+[Read the 32 timestamped monitoring cycles](runs/monitoring-cycles.json) · [Check the full eight-hour window](docs/evidence/overnight-summary.json)
+
+The public log is an exact copy of the [original cycle export](docs/evidence/monitoring-cycles.json).
+It records one repair selection followed by 31 monitoring cycles. The final cycle
+finished before the scheduler closed its eight-hour window. The summary records
+both endpoints. The revision check finished separately, after the overnight run.
+Private agent sessions and raw working directories stay excluded from Git.
+
+## AI tools and contributions
+
+Tirion implemented the bounded demo repair under Omega supervision and helped
+finish the offline evidence checker and its regression tests. I also used
+OpenAI ChatGPT and Codex for development assistance, debugging, testing, code
+review, the dashboard, documentation and demo production. I used AI-generated
+artwork in the presentation and Piper (Lessac) for English narration.
+The project uses Future AGI Omega for orchestration and SonarQube Cloud
+for code analysis. The demo combines a recorded-run replay, Tirion session
+screenshots and a separate controlled restart test.
+
 ## Interactive Morning Report
 
 [![View Live Dashboard](https://img.shields.io/badge/View_Live_Dashboard-Open_NightGuard_AI-6366f1?style=for-the-badge)](https://singhshivu.me/nightguard-ai/)
