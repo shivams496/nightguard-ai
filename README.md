@@ -5,7 +5,7 @@
 Autonomous overnight software maintenance powered by Future AGI Omega, Tirion and SonarQube Cloud.
 
 ![Runtime](https://img.shields.io/badge/Runtime-8%20Hours-6366f1)
-![Tests](https://img.shields.io/badge/Tests-133%20Passed-22c55e)
+![Tests](https://img.shields.io/badge/Tests-163%20Passed-22c55e)
 ![Cycles](https://img.shields.io/badge/Cycles-32%2F32-22c55e)
 ![Approval](https://img.shields.io/badge/Merge-Human%20Approval-orange)
 
@@ -222,6 +222,20 @@ Final pull request verification occurred after the overnight run.
 | [Monitoring Cycles](docs/evidence/monitoring-cycles.json) | All 32 timestamped cycles |
 | [Repair Patch](docs/evidence/reproduced-repair.patch) | Reproduced source change |
 | [Verification Receipt](docs/evidence/reproduced-repair-verification.json) | Final candidate verification |
+
+Run the read-only validator from the repository root:
+
+```sh
+npm run evidence:check
+node --test tests/overnight-evidence.test.js
+```
+
+The validator reads only these four public artifacts. It checks the 32 cycles,
+recalculates the elapsed time, reconciles the repair and test records, hashes the
+archived patch, and compares the recorded SonarQube check revision with the PR
+revision. It also checks that the records require human approval and disallow
+merging. It reports each check and exits nonzero on failure. It does not contact
+SonarQube or GitHub, rerun the repair, or recreate the original candidate fingerprint.
 
 ## Crash Recovery
 
